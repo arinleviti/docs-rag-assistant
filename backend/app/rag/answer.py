@@ -14,7 +14,7 @@ collection = client.get_collection(name="pharma_knowledge")
 # --- Generation setup ---
 groq_client = Groq(api_key=os.environ["GROQ_API_KEY"])
 
-
+# this retrieves the chunks that can answer the questions, but aren't yet the answer.
 def retrieve_context(question, n_results=8):
     # query_texts (not query_embeddings) — Chroma embeds the query internally
     # using the same built-in embedding function ingest.py used to build the
@@ -32,7 +32,7 @@ def retrieve_context(question, n_results=8):
     # into one undifferentiated block of context.
     return list(zip(documents, metadatas))
 
-
+#Goal of this function: take the 8 (text, metadata) tuples and produce one single string
 def format_context(chunks_with_metadata):
     formatted = []
     for text, metadata in chunks_with_metadata:
