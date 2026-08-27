@@ -40,6 +40,15 @@ def format_context(chunks_with_metadata):
         formatted.append(f"[Source file: {source}]\n{text}")
     return "\n\n---\n\n".join(formatted)
 
+def question_main_logic (question :str, messages: List[Message]) -> str:
+    answer = answer_question(question, messages)
+    if "ANSWER_NOT_FOUND" in answer:
+        questions = reformulate_questions(question)
+        for q in questions:
+            answer = answer_question(q, messages)
+            if "ANSWER_NOT_FOUND" not in answer:
+                break
+    return answer
 
 def answer_question(question: str, history: List[Message] = None) -> str:
 
@@ -102,6 +111,28 @@ def answer_question(question: str, history: List[Message] = None) -> str:
         messages=messages,
     )
     return response.choices[0].message.content
+
+def reformulate_questions(question : str) -> List[str]:
+
+    reformulation_prompt = (
+    "The following question could not be answered from the available clinical "
+    "reference documents. Generate exactly 3 alternative phrasings of the same "
+    "underlying question, using more standard clinical/regulatory terminology "
+    "that might match how the source documents describe this topic. "
+    "Separate the 3 phrasings with a line containing only ---.\n\n"
+    f"Original question: {question}"
+    ) 
+    response = groq_client.chat.completions.create(
+    model="openai/gpt-oss-120b",
+    messages=[{"role": "user", "content": reformulation_prompt}]
+    )
+    raw = response.choices[0].message.content
+    raw_split = raw.split("---")
+    if len(raw_split) < 3:
+        return []
+    return [q.strip() for q in raw_split]
+
+
 
 
 if __name__ == "__main__":

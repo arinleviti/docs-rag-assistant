@@ -17,7 +17,7 @@
 from app.schemas import Message, ChatRequest
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.rag.answer import answer_question
+from app.rag.answer import question_main_logic
 from typing import Dict, List
 
 app = FastAPI()
@@ -46,7 +46,7 @@ def health_check():
 def chat(request: ChatRequest):
     history: List[Message] = conversations.get(request.sessionId, [])
 
-    answer_text = answer_question(request.message, history)
+    answer_text = question_main_logic(request.message, history)
 
     history.append(Message(role="user", content=request.message))
     history.append(Message(role="assistant", content=answer_text))
