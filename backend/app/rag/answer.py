@@ -91,8 +91,10 @@ def answer_question(question: str, history: List[Message] = None) -> str:
     )
 
     system_message = Message(role="system", content=system_prompt)
+    
     messages = [system_message.model_dump()]
-    messages.extend([m.model_dump() for m in history])
+    messages.extend([m.model_dump() for m in history[-6:]])
+
     messages.append({"role": "user", "content": question})
 
     response = groq_client.chat.completions.create(
